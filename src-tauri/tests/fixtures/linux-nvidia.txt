@@ -1,0 +1,20 @@
+@@SYSTEM
+os=Ubuntu 24.04 LTS
+cpu=12.5
+memory_total=65536
+memory_used=4096
+disk_total=512
+disk_used=80
+network_rx=1048576
+network_tx=524288
+uptime=86400
+@@NVIDIA
+0, GPU-a, NVIDIA RTX 4090, 0, 100, 24576, 32, 22.5
+1, GPU-b, NVIDIA RTX 4090, 87, 18200, 24576, 81, 250.3
+@@NVIDIA_PROCESSES
+GPU-b, 421, "python, worker", 18000
+@@NVIDIA_PROCESSES_OK
+@@ASCEND
+@@USERS
+421 research
+@@END
