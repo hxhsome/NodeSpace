@@ -100,7 +100,8 @@ export function App() {
   const refresh = useCallback(async (automatic = false, ids: string[] | null = null) => {
     if (working.current) return;
     const version = epoch.current;
-    working.current = true; setBusy(true);
+    working.current = true;
+    if (!automatic) setBusy(true);
     try {
       if (latest.current.demo) {
         setDemoData(previous => ({ ...previous, nodes: previous.nodes.map(node => node.status === 'offline' || ids && !ids.includes(node.config.id) ? node : ({ ...node, lastAttempt: Math.floor(Date.now() / 1000), sample: node.sample ? { ...node.sample, timestamp: Math.floor(Date.now() / 1000) } : null })) }));
@@ -114,7 +115,7 @@ export function App() {
         if (!automatic && version === epoch.current) notify(`已完成采样 · ${result.nodes.filter(node => node.status === 'offline').length} 台离线`, 'ok');
       }
     } catch (error) { if (!automatic || version === epoch.current) notify(String(error), 'error'); }
-    finally { working.current = false; if (mounted.current) setBusy(false); }
+    finally { working.current = false; if (mounted.current && !automatic) setBusy(false); }
   }, [notify]);
   useEffect(() => {
     const timer = setInterval(() => { if ((!latest.current.demo || !latest.current.paused) && !editor) void refresh(true); }, demo ? settings.interval * 1000 : 3000);

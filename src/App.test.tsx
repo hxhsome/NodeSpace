@@ -98,4 +98,29 @@ describe('desktop flows', () => {
     await screen.findByRole('button', { name: '恢复采样' });
     expect(mocks.invoke).toHaveBeenCalledWith('pause_sampling', { paused: true });
   });
+
+  it('does not disable the toolbar while background sampling runs', async () => {
+    vi.useFakeTimers();
+    try {
+      const existing = mocks.invoke.getMockImplementation()!;
+      render(<App />);
+      await vi.advanceTimersByTimeAsync(100);
+      let pendingPolls = 0;
+      mocks.invoke.mockImplementation(async (command: string, args: Record<string, unknown>) => {
+        if (command === 'dashboard' && pendingPolls++ > 0) {
+          await new Promise<void>(resolve => setTimeout(resolve, 2000));
+          return stored;
+        }
+        return existing(command, args);
+      });
+      await vi.advanceTimersByTimeAsync(3200);
+      expect(pendingPolls).toBeGreaterThan(0);
+      for (const name of ['刷新', '添加节点', '真实节点']) {
+        expect((screen.getByRole('button', { name }) as HTMLButtonElement).disabled).toBe(false);
+      }
+      expect(screen.queryByText('采样中')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
